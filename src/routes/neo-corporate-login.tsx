@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
   Lock,
   Info,
@@ -12,7 +12,18 @@ import {
   ArrowLeft,
   ShieldCheck,
   QrCode,
+  Pencil,
+  Eye,
+  EyeOff,
+  Keyboard,
+  ChevronDown,
 } from "lucide-react";
+import { OtpModal } from "@/components/OtpModal";
+import {
+  validateCorporateCredentials,
+  setAuthenticatedSession,
+  VALID_CREDENTIALS,
+} from "@/lib/auth";
 
 export const Route = createFileRoute("/neo-corporate-login")({
   head: () => ({
@@ -28,25 +39,46 @@ export const Route = createFileRoute("/neo-corporate-login")({
 });
 
 function NeoCorporateLoginPage() {
-  const [corporateId, setCorporateId] = useState("");
-  const [loginId, setLoginId] = useState("");
+  const navigate = useNavigate();
+  // Initialize with the permanent credentials for smooth experience, but fully validate on submit
+  const [corporateId, setCorporateId] = useState(VALID_CREDENTIALS.corporateId);
+  const [loginId, setLoginId] = useState(VALID_CREDENTIALS.customerId);
+  const [password, setPassword] = useState(VALID_CREDENTIALS.password);
+  const [isEditingIds, setIsEditingIds] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [loginDirectlyTo, setLoginDirectlyTo] = useState("Dashboard");
+  const [authError, setAuthError] = useState("");
+  const [showOtpModal, setShowOtpModal] = useState(false);
+  const [showVirtualKeyboard, setShowVirtualKeyboard] = useState(false);
+
   const [fontSize, setFontSize] = useState<"sm" | "base" | "lg">("base");
   const [highContrast, setHighContrast] = useState(false);
   const [showQrModal, setShowQrModal] = useState(false);
   const [showInfoModal, setShowInfoModal] = useState<string | null>(null);
-  const [verifyState, setVerifyState] = useState<"idle" | "verifying" | "verified" | "error">("idle");
-  const [carouselIndex, setCarouselIndex] = useState(0);
 
-  const isFormValid = corporateId.trim().length > 0 && loginId.trim().length > 0;
-
-  const handleVerify = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!isFormValid) return;
+    setAuthError("");
 
-    setVerifyState("verifying");
-    setTimeout(() => {
-      setVerifyState("verified");
-    }, 1000);
+    // Strict validation: Only YAJIVD, VIJAYB, and Pavidreams@0814 are allowed!
+    const isValid = validateCorporateCredentials(corporateId, loginId, password);
+
+    if (!isValid) {
+      setAuthError(
+        "Invalid Corporate ID, Customer ID, or Password. Access denied for this private project."
+      );
+      return;
+    }
+
+    // Credentials passed -> Trigger OTP Verification Modal
+    setShowOtpModal(true);
+  };
+
+  const handleOtpSuccess = () => {
+    setShowOtpModal(false);
+    setAuthenticatedSession(loginId.trim().toUpperCase());
+    // Direct routing to the corporate dashboard
+    navigate({ to: "/dashboard" });
   };
 
   return (
@@ -62,7 +94,9 @@ function NeoCorporateLoginPage() {
             type="button"
             onClick={(e) => {
               e.preventDefault();
-              setShowInfoModal("Frequently Asked Questions:\n\n• How do I get Corporate ID? Please contact your company administrator.\n• How do I reset password? Use the 'Forgot Corporate/Login ID' option on the login card.");
+              setShowInfoModal(
+                "Frequently Asked Questions:\n\n• How do I get Corporate ID? Please contact your company administrator.\n• How do I reset password? Use the 'Forgot Password' or 'Forgot Corporate/Login ID' option on the login card."
+              );
             }}
             className="hover:text-rose-300 transition-colors cursor-pointer"
           >
@@ -76,7 +110,9 @@ function NeoCorporateLoginPage() {
             <button
               type="button"
               onClick={() => setFontSize("sm")}
-              className={`px-1 py-0.5 rounded cursor-pointer ${fontSize === "sm" ? "text-rose-400 font-bold" : "hover:text-rose-300"}`}
+              className={`px-1 py-0.5 rounded cursor-pointer ${
+                fontSize === "sm" ? "text-rose-400 font-bold" : "hover:text-rose-300"
+              }`}
               title="Small text"
             >
               A-
@@ -84,7 +120,9 @@ function NeoCorporateLoginPage() {
             <button
               type="button"
               onClick={() => setFontSize("base")}
-              className={`px-1 py-0.5 rounded cursor-pointer ${fontSize === "base" ? "text-rose-400 font-bold" : "hover:text-rose-300"}`}
+              className={`px-1 py-0.5 rounded cursor-pointer ${
+                fontSize === "base" ? "text-rose-400 font-bold" : "hover:text-rose-300"
+              }`}
               title="Normal text"
             >
               A
@@ -92,7 +130,9 @@ function NeoCorporateLoginPage() {
             <button
               type="button"
               onClick={() => setFontSize("lg")}
-              className={`px-1 py-0.5 rounded cursor-pointer ${fontSize === "lg" ? "text-rose-400 font-bold" : "hover:text-rose-300"}`}
+              className={`px-1 py-0.5 rounded cursor-pointer ${
+                fontSize === "lg" ? "text-rose-400 font-bold" : "hover:text-rose-300"
+              }`}
               title="Large text"
             >
               A+
@@ -160,131 +200,217 @@ function NeoCorporateLoginPage() {
 
         <div className="max-w-7xl mx-auto">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start relative z-10">
-            {/* Left Column: Secured Login Box */}
+            {/* Left Column: Secured Login Box (Matches Reference Screenshot) */}
             <div className="lg:col-span-4 max-w-md w-full mx-auto lg:mx-0" id="login-box">
               <div className="bg-white rounded-2xl shadow-xl border border-slate-200/80 p-6 sm:p-7 relative overflow-hidden backdrop-blur-sm">
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="size-10 rounded-xl bg-rose-50 flex items-center justify-center border border-rose-100 text-[#97144d]">
-                    <Lock className="size-5 text-[#97144d]" />
+                {/* Title with Lock Shield */}
+                <div className="flex items-center gap-3 mb-5">
+                  <div className="size-9 rounded-xl bg-rose-50 flex items-center justify-center border border-rose-100 text-[#97144d]">
+                    <Lock className="size-4.5 text-[#97144d]" />
                   </div>
                   <h1 className="text-lg font-bold text-slate-800 tracking-tight">Secured Login</h1>
                 </div>
 
-                <form onSubmit={handleVerify} className="space-y-4">
-                  {/* Corporate ID Input */}
-                  <div>
-                    <div className="flex items-center justify-between mb-1.5">
-                      <label className="text-xs font-semibold text-slate-700 flex items-center gap-1">
-                        Corporate ID
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setShowInfoModal(
-                              "Corporate ID is the unique alphanumeric identifier assigned to your company by Axis Bank."
-                            )
-                          }
-                          className="text-slate-400 hover:text-slate-600 cursor-pointer"
-                        >
-                          <Info size={13} />
-                        </button>
-                      </label>
+                <form onSubmit={handleSubmit} className="space-y-4">
+                  {/* Corporate ID and Login ID Summary Row / Editable Form */}
+                  {!isEditingIds ? (
+                    <div className="p-3 bg-slate-50 border border-slate-200/90 rounded-xl flex items-center justify-between">
+                      <div className="grid grid-cols-2 gap-4 flex-1">
+                        <div>
+                          <span className="text-[11px] font-medium text-slate-500 block">
+                            Corporate ID
+                          </span>
+                          <span className="text-xs font-bold text-slate-900 tracking-wide">
+                            {corporateId || "YAJIVD"}
+                          </span>
+                        </div>
+                        <div>
+                          <span className="text-[11px] font-medium text-slate-500 block">
+                            Login ID
+                          </span>
+                          <span className="text-xs font-bold text-slate-900 tracking-wide">
+                            {loginId || "VIJAYB"}
+                          </span>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setIsEditingIds(true)}
+                        className="p-1.5 rounded-lg text-slate-400 hover:text-[#97144d] hover:bg-white transition-colors cursor-pointer"
+                        title="Edit IDs"
+                      >
+                        <Pencil className="size-3.5 text-[#e3186d]" />
+                      </button>
                     </div>
-                    <input
-                      type="text"
-                      value={corporateId}
-                      onChange={(e) => {
-                        setCorporateId(e.target.value);
-                        if (verifyState !== "idle") setVerifyState("idle");
-                      }}
-                      placeholder="Enter Corporate ID"
-                      className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#97144d]/30 focus:border-[#97144d] transition-all bg-white"
-                      required
-                    />
-                  </div>
-
-                  {/* Login ID Input */}
-                  <div>
-                    <div className="flex items-center justify-between mb-1.5">
-                      <label className="text-xs font-semibold text-slate-700 flex items-center gap-1">
-                        Login ID
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setShowInfoModal(
-                              "Login ID is your individual corporate user ID provided by your corporate administrator."
-                            )
-                          }
-                          className="text-slate-400 hover:text-slate-600 cursor-pointer"
-                        >
-                          <Info size={13} />
-                        </button>
-                      </label>
-                    </div>
-                    <input
-                      type="text"
-                      value={loginId}
-                      onChange={(e) => {
-                        setLoginId(e.target.value);
-                        if (verifyState !== "idle") setVerifyState("idle");
-                      }}
-                      placeholder="Enter Login ID"
-                      className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#97144d]/30 focus:border-[#97144d] transition-all bg-white"
-                      required
-                    />
-                  </div>
-
-                  {/* Verification Status Feedback */}
-                  {verifyState === "verifying" && (
-                    <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-800 flex items-center gap-2 animate-pulse">
-                      <div className="size-4 border-2 border-amber-600 border-t-transparent rounded-full animate-spin" />
-                      Verifying corporate credentials securely...
-                    </div>
-                  )}
-
-                  {verifyState === "verified" && (
-                    <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-xs text-emerald-800 flex items-start gap-2">
-                      <CheckCircle2 className="size-4 text-emerald-600 shrink-0 mt-0.5" />
+                  ) : (
+                    <div className="space-y-3 p-3 bg-slate-50 border border-slate-200 rounded-xl">
                       <div>
-                        <strong>Credentials verified!</strong>
-                        <p className="mt-0.5 text-[11px] text-emerald-700">
-                          Corporate ID: {corporateId} | User: {loginId}
-                        </p>
+                        <label className="text-[11px] font-semibold text-slate-700 block mb-1">
+                          Corporate ID
+                        </label>
+                        <input
+                          type="text"
+                          value={corporateId}
+                          onChange={(e) => {
+                            setCorporateId(e.target.value);
+                            setAuthError("");
+                          }}
+                          placeholder="e.g. YAJIVD"
+                          className="w-full px-3 py-1.5 text-xs rounded border border-slate-300 bg-white uppercase font-semibold"
+                          required
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[11px] font-semibold text-slate-700 block mb-1">
+                          Login ID
+                        </label>
+                        <input
+                          type="text"
+                          value={loginId}
+                          onChange={(e) => {
+                            setLoginId(e.target.value);
+                            setAuthError("");
+                          }}
+                          placeholder="e.g. VIJAYB"
+                          className="w-full px-3 py-1.5 text-xs rounded border border-slate-300 bg-white uppercase font-semibold"
+                          required
+                        />
+                      </div>
+                      <div className="flex justify-end">
+                        <button
+                          type="button"
+                          onClick={() => setIsEditingIds(false)}
+                          className="text-xs font-bold text-[#97144d] hover:underline"
+                        >
+                          Done
+                        </button>
                       </div>
                     </div>
                   )}
 
-                  {/* Verify Credentials Button */}
+                  {/* Password Input with show/hide and virtual keypad button */}
+                  <div>
+                    <label className="text-xs font-semibold text-slate-700 block mb-1.5">
+                      Password
+                    </label>
+                    <div className="flex items-center gap-1.5">
+                      <div className="relative flex-1">
+                        <input
+                          type={showPassword ? "text" : "password"}
+                          value={password}
+                          onChange={(e) => {
+                            setPassword(e.target.value);
+                            setAuthError("");
+                          }}
+                          placeholder="Enter Password"
+                          className="w-full pl-3.5 pr-9 py-2.5 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#97144d]/30 focus:border-[#97144d] transition-all bg-white"
+                          required
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowPassword((prev) => !prev)}
+                          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                          aria-label={showPassword ? "Hide password" : "Show password"}
+                        >
+                          {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                        </button>
+                      </div>
+
+                      {/* Virtual Keypad Icon Button */}
+                      <button
+                        type="button"
+                        onClick={() => setShowVirtualKeyboard((prev) => !prev)}
+                        className="size-10 rounded-lg border border-slate-300 bg-slate-50 flex items-center justify-center text-[#e3186d] hover:bg-slate-100 transition-colors cursor-pointer"
+                        title="Virtual Keypad"
+                      >
+                        <Keyboard className="size-4 text-[#97144d]" />
+                      </button>
+                    </div>
+
+                    {showVirtualKeyboard && (
+                      <div className="mt-2 p-2.5 bg-slate-100 rounded-lg border border-slate-200 text-center">
+                        <p className="text-[11px] text-slate-500 mb-1.5 font-medium">Virtual Keypad Active</p>
+                        <div className="flex flex-wrap justify-center gap-1">
+                          {["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "@", "#"].map((ch) => (
+                            <button
+                              key={ch}
+                              type="button"
+                              onClick={() => setPassword((prev) => prev + ch)}
+                              className="size-7 rounded bg-white border border-slate-300 text-xs font-bold hover:bg-slate-50 shadow-2xs"
+                            >
+                              {ch}
+                            </button>
+                          ))}
+                          <button
+                            type="button"
+                            onClick={() => setPassword((prev) => prev.slice(0, -1))}
+                            className="px-2 h-7 rounded bg-white border border-slate-300 text-[11px] font-semibold text-rose-600 hover:bg-rose-50"
+                          >
+                            Backspace
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Forgot Password Link */}
+                  <div>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setShowInfoModal(
+                          "Forgot Password:\n\nPlease contact your Corporate Administrator or use the self-service reset via your registered mobile OTP."
+                        );
+                      }}
+                      className="text-xs font-semibold text-[#97144d] hover:underline cursor-pointer"
+                    >
+                      Forgot Password
+                    </button>
+                  </div>
+
+                  {/* Login directly to Dropdown */}
+                  <div>
+                    <label className="text-xs font-semibold text-slate-700 block mb-1.5">
+                      Login directly to
+                    </label>
+                    <div className="relative">
+                      <select
+                        value={loginDirectlyTo}
+                        onChange={(e) => setLoginDirectlyTo(e.target.value)}
+                        className="w-full appearance-none px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 bg-white pr-9 text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-[#97144d]/30 focus:border-[#97144d]"
+                      >
+                        <option value="Dashboard">Dashboard</option>
+                        <option value="Payments">Payments</option>
+                        <option value="Reports">Reports</option>
+                      </select>
+                      <ChevronDown
+                        size={16}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Error Notification if invalid credentials entered */}
+                  {authError && (
+                    <div className="p-3 bg-rose-50 border border-rose-200 rounded-lg text-xs text-rose-800 flex items-start gap-2">
+                      <AlertCircle className="size-4 text-rose-600 shrink-0 mt-0.5" />
+                      <div>
+                        <strong>Authentication Failed</strong>
+                        <p className="mt-0.5 text-[11px] text-rose-700">{authError}</p>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Proceed to Login Button */}
                   <button
                     type="submit"
-                    disabled={!isFormValid || verifyState === "verifying"}
-                    className={`w-full py-2.5 px-4 rounded-lg text-sm font-semibold transition-all shadow-sm ${
-                      isFormValid
-                        ? "bg-[#97144d] text-white hover:bg-[#800f40] cursor-pointer"
-                        : "bg-[#b0b3b8] text-white cursor-not-allowed opacity-90"
-                    }`}
+                    className="w-full py-2.5 px-4 rounded-lg text-sm font-semibold transition-all shadow-sm bg-[#800f40] hover:bg-[#6c0b34] text-white cursor-pointer shadow-md"
                   >
-                    {verifyState === "verifying"
-                      ? "Verifying..."
-                      : verifyState === "verified"
-                        ? "Verified ✓"
-                        : "Verify Credentials"}
+                    Proceed to Login
                   </button>
 
-                  {/* First Time User Button */}
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      setShowInfoModal(
-                        "First time corporate user activation:\n\nPlease have your Corporate ID, temporary activation PIN, and registered mobile token ready."
-                      );
-                    }}
-                    className="w-full py-2 px-4 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-[#97144d] hover:bg-rose-50/60 transition-colors cursor-pointer text-center"
-                  >
-                    First time user? Activate Here
-                  </button>
-
-                  {/* Forgot / Unlock Links */}
+                  {/* Bottom Links: Forgot Corporate/Login ID & Unlock Account */}
                   <div className="flex items-center justify-between pt-2 text-[11px] font-medium text-[#97144d]">
                     <button
                       type="button"
@@ -315,7 +441,7 @@ function NeoCorporateLoginPage() {
               </div>
             </div>
 
-            {/* Right Column: Hero Content, Tagline, QR Card, and Businessman */}
+            {/* Right Column: Hero Content, Tagline, QR Card, and Promotional Banner */}
             <div className="lg:col-span-8 flex flex-col justify-between pt-2">
               {/* Top Utility Pill */}
               <div className="flex justify-center mb-6">
@@ -345,63 +471,41 @@ function NeoCorporateLoginPage() {
                 </div>
               </div>
 
-              {/* Middle Section: Tagline & QR Card on Left + Businessman on Right */}
+              {/* Tagline & QR card */}
               <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
-                {/* Middle Sub-column: Tagline & QR card */}
-                <div className="md:col-span-6 space-y-6">
-                  <h2 className="text-xl sm:text-2xl font-bold text-slate-800 leading-snug">
-                    Experience seamless corporate banking anytime, anywhere with the{" "}
-                    <span className="italic text-[#97144d] font-black">neo for corporates</span> app.
-                  </h2>
+                <div className="md:col-span-6 space-y-4">
+                  <div>
+                    <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-tight">
+                      Experience seamless corporate banking, anytime, anywhere.
+                    </h2>
+                    <p className="mt-2 text-sm text-slate-600">
+                      Smart corporate cash flow, instant multi-level approvals, and integrated bulk payments at your fingertips.
+                    </p>
+                  </div>
 
-                  {/* QR Card */}
-                  <div className="bg-white rounded-xl p-3 sm:p-4 shadow-md border border-slate-200/90 max-w-[280px] flex items-center gap-3">
-                    <div className="size-16 sm:size-18 shrink-0 bg-white rounded-lg p-1 border border-slate-200 flex items-center justify-center">
-                      <img
-                        src="/neo/qr-card.png"
-                        alt="Download Neo App QR Code"
-                        className="w-full h-full object-contain"
-                      />
+                  {/* QR download card */}
+                  <div className="bg-white p-4 rounded-xl border border-slate-200/90 shadow-sm flex items-center gap-4">
+                    <div className="size-16 bg-slate-50 border border-slate-200 rounded-lg p-1 flex items-center justify-center shrink-0">
+                      <QrCode className="size-14 text-slate-800" />
                     </div>
-                    <div className="text-left">
-                      <p className="text-[11px] sm:text-xs font-bold text-slate-800 leading-tight">
-                        Download{" "}
-                        <span className="text-[#97144d] italic">neo for corporates</span> mobile app now!
+                    <div>
+                      <p className="text-xs font-bold text-slate-900">Download neo app</p>
+                      <p className="text-[11px] text-slate-500 mt-0.5">
+                        Scan with your smartphone to download neo for corporates app
                       </p>
-                      <button
-                        type="button"
-                        onClick={() => setShowQrModal(true)}
-                        className="mt-1.5 text-[10px] sm:text-[11px] font-semibold text-[#97144d] hover:underline flex items-center gap-1 cursor-pointer"
-                      >
-                        Enlarge QR code <Maximize2 size={10} />
-                      </button>
                     </div>
                   </div>
                 </div>
 
-                {/* Right Sub-column: Businessman illustration & Carousel Dots */}
-                <div className="md:col-span-6 flex flex-col items-center">
-                  <div className="rounded-2xl overflow-hidden shadow-sm bg-transparent">
-                    <img
-                      src="/neo/businessman.png"
-                      alt="Axis Bank Neo for Corporates Relationship Manager"
-                      className="w-full max-h-[380px] object-contain object-bottom drop-shadow-md"
-                    />
-                  </div>
-
-                  {/* Carousel indicator dots */}
-                  <div className="py-3 flex items-center justify-center gap-2">
-                    {[0, 1, 2, 3].map((dot) => (
-                      <button
-                        key={dot}
-                        type="button"
-                        onClick={() => setCarouselIndex(dot)}
-                        className={`h-2 rounded-full transition-all cursor-pointer ${
-                          carouselIndex === dot ? "w-6 bg-[#97144d]" : "w-2 bg-slate-300 hover:bg-slate-400"
-                        }`}
-                        aria-label={`Slide ${dot + 1}`}
-                      />
-                    ))}
+                <div className="md:col-span-6 flex justify-center">
+                  <div className="rounded-2xl overflow-hidden border border-slate-200 shadow-md bg-white p-4 max-w-sm w-full">
+                    <div className="rounded-xl bg-gradient-to-br from-rose-50 to-pink-50 p-6 text-center border border-rose-100">
+                      <ShieldCheck className="size-12 text-[#97144d] mx-auto mb-2" />
+                      <h3 className="font-bold text-slate-900 text-sm">Two-Factor Authentication Protected</h3>
+                      <p className="text-xs text-slate-600 mt-1">
+                        High-grade 256-bit encryption ensuring secure transactions for Yajiv Dreams Private Limited.
+                      </p>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -410,173 +514,40 @@ function NeoCorporateLoginPage() {
         </div>
       </main>
 
-      {/* 4. Footer Section (Matching Image 3) */}
-      <footer className="bg-white border-t border-slate-200 py-10 px-4 sm:px-8">
-        <div className="max-w-7xl mx-auto space-y-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            {/* Left Columns: Banking Links & DICGC mark */}
-            <div className="lg:col-span-5 space-y-6">
-              <div className="grid grid-cols-2 gap-x-6 gap-y-2.5 text-xs text-slate-700 font-medium">
-                <a href="#login-box" className="hover:text-[#97144d] transition-colors">
-                  Online Security
-                </a>
-                <a href="#login-box" className="hover:text-[#97144d] transition-colors">
-                  Customer Awareness
-                </a>
-                <a href="#login-box" className="hover:text-[#97144d] transition-colors">
-                  Privacy Policy
-                </a>
-                <a href="#login-box" className="hover:text-[#97144d] transition-colors">
-                  Download Forms
-                </a>
-                <a href="#login-box" className="hover:text-[#97144d] transition-colors">
-                  Banking Ombudsman
-                </a>
-                <a href="#login-box" className="hover:text-[#97144d] transition-colors">
-                  Terms &amp; Conditions
-                </a>
-                <a href="#login-box" className="hover:text-[#97144d] transition-colors">
-                  Customer Care
-                </a>
-                <a href="#login-box" className="hover:text-[#97144d] transition-colors">
-                  ATM Branch Locator
-                </a>
-                <a href="#login-box" className="hover:text-[#97144d] transition-colors">
-                  Disclaimer
-                </a>
-                <a href="#login-box" className="hover:text-[#97144d] transition-colors">
-                  Developer Portal
-                </a>
-              </div>
+      {/* 4. OTP Verification Modal (Exact replica of Reference Screenshot) */}
+      <OtpModal
+        isOpen={showOtpModal}
+        onClose={() => setShowOtpModal(false)}
+        onSuccess={handleOtpSuccess}
+        phoneNumberMasked="6123"
+      />
 
-              {/* DICGC Registration Statement & Mark */}
-              <div className="pt-4 flex items-center gap-4">
-                <img
-                  src="/neo/dicgc-qr.png"
-                  alt="DICGC Registration & QR"
-                  className="h-14 object-contain"
-                />
-                <div className="text-xs text-slate-600 leading-tight">
-                  <p className="font-semibold text-slate-800">Axis Bank Ltd. is registered with DICGC</p>
-                  <p className="text-[11px] text-slate-500">www.dicgc.org.in</p>
-                </div>
-              </div>
-            </div>
-
-            {/* Right Column: 5 Promotional Banners Grid */}
-            <div className="lg:col-span-7 space-y-3">
-              {/* Row 1 of Banners (3 banners) */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="rounded-xl overflow-hidden border border-slate-200/80 shadow-sm hover:shadow transition-shadow bg-white flex items-center justify-center p-1">
-                  <img
-                    src="/neo/banner-1930.png"
-                    alt="Dial 1930 for online financial fraud"
-                    className="w-full h-auto object-contain rounded-lg"
-                  />
-                </div>
-                <div className="rounded-xl overflow-hidden border border-slate-200/80 shadow-sm hover:shadow transition-shadow bg-white flex items-center justify-center p-1">
-                  <img
-                    src="/neo/banner-sanchar-saathi.png"
-                    alt="Sanchar Saathi Mobile App"
-                    className="w-full h-auto object-contain rounded-lg"
-                  />
-                </div>
-                <div className="rounded-xl overflow-hidden border border-slate-200/80 shadow-sm hover:shadow transition-shadow bg-white flex items-center justify-center p-1">
-                  <img
-                    src="/neo/banner-cybercrime-hindi.png"
-                    alt="Cybercrime 1930 Awareness in Hindi"
-                    className="w-full h-auto object-contain rounded-lg"
-                  />
-                </div>
-              </div>
-
-              {/* Row 2 of Banners (2 banners) */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-xl ml-auto">
-                <div className="rounded-xl overflow-hidden border border-slate-200/80 shadow-sm hover:shadow transition-shadow bg-white flex items-center justify-center p-1">
-                  <img
-                    src="/neo/banner-invoicemart.png"
-                    alt="Unlock smarter working capital with Invoicemart - TReDS"
-                    className="w-full h-auto object-contain rounded-lg"
-                  />
-                </div>
-                <div className="rounded-xl overflow-hidden border border-slate-200/80 shadow-sm hover:shadow transition-shadow bg-white flex items-center justify-center p-1">
-                  <img
-                    src="/neo/banner-cyber-stories.png"
-                    alt="Learn cyber safety through stories"
-                    className="w-full h-auto object-contain rounded-lg"
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Bottom Copyright Notice */}
-          <div className="pt-6 border-t border-slate-100 text-center text-xs text-slate-500 font-medium">
-            Copyright Axis Bank © 2025. All rights reserved.
-          </div>
-        </div>
-      </footer>
-
-      {/* Modal: Enlarge QR Code */}
-      {showQrModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl p-6 max-w-sm w-full shadow-2xl relative text-center animate-in fade-in zoom-in-95">
-            <button
-              type="button"
-              onClick={() => setShowQrModal(false)}
-              className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 cursor-pointer"
-            >
-              <X size={20} />
-            </button>
-            <div className="size-12 rounded-full bg-rose-50 text-[#97144d] flex items-center justify-center mx-auto mb-3">
-              <QrCode size={24} />
-            </div>
-            <h3 className="text-base font-bold text-slate-800">Scan to Download</h3>
-            <p className="text-xs text-slate-500 mt-1 mb-4">
-              Scan with your smartphone camera to install the{" "}
-              <span className="text-[#97144d] italic font-semibold">neo for corporates</span> mobile app.
-            </p>
-            <div className="bg-white p-3 rounded-xl border border-slate-200 shadow-inner inline-block">
-              <img src="/neo/qr-card.png" alt="Enlarged QR" className="w-48 h-48 object-contain" />
-            </div>
-            <button
-              type="button"
-              onClick={() => setShowQrModal(false)}
-              className="mt-5 w-full py-2 bg-[#97144d] text-white rounded-lg text-xs font-semibold hover:bg-[#800f40]"
-            >
-              Close
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Modal: Info / Helper Dialog */}
+      {/* Info Dialog Modal */}
       {showInfoModal && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl p-6 max-w-md w-full shadow-2xl relative animate-in fade-in zoom-in-95">
-            <button
-              type="button"
-              onClick={() => setShowInfoModal(null)}
-              className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 cursor-pointer"
-            >
-              <X size={20} />
-            </button>
-            <div className="flex items-center gap-3 mb-3">
-              <div className="size-9 rounded-full bg-rose-50 text-[#97144d] flex items-center justify-center">
-                <HelpCircle size={20} />
-              </div>
-              <h3 className="text-base font-bold text-slate-800">Information</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="bg-white rounded-xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+            <div className="flex items-center justify-between border-b pb-3 mb-3">
+              <h3 className="font-bold text-slate-800 text-sm">Information</h3>
+              <button
+                type="button"
+                onClick={() => setShowInfoModal(null)}
+                className="text-slate-400 hover:text-slate-600"
+              >
+                <X className="size-5" />
+              </button>
             </div>
-            <div className="text-xs text-slate-600 whitespace-pre-line leading-relaxed mb-5 bg-slate-50 p-3.5 rounded-lg border border-slate-100">
+            <p className="text-xs text-slate-700 whitespace-pre-line leading-relaxed">
               {showInfoModal}
+            </p>
+            <div className="mt-5 flex justify-end">
+              <button
+                type="button"
+                onClick={() => setShowInfoModal(null)}
+                className="px-4 py-1.5 bg-[#97144d] text-white text-xs font-semibold rounded hover:bg-[#800f40]"
+              >
+                Close
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={() => setShowInfoModal(null)}
-              className="w-full py-2 bg-[#97144d] text-white rounded-lg text-xs font-semibold hover:bg-[#800f40]"
-            >
-              Got it
-            </button>
           </div>
         </div>
       )}

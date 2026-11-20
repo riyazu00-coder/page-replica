@@ -10,11 +10,17 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as NeoCorporateLoginRouteImport } from './routes/neo-corporate-login'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardRoute = DashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NeoCorporateLoginRoute = NeoCorporateLoginRouteImport.update({
@@ -25,27 +31,31 @@ const NeoCorporateLoginRoute = NeoCorporateLoginRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/dashboard': typeof DashboardRoute
   '/neo-corporate-login': typeof NeoCorporateLoginRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/dashboard': typeof DashboardRoute
   '/neo-corporate-login': typeof NeoCorporateLoginRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/dashboard': typeof DashboardRoute
   '/neo-corporate-login': typeof NeoCorporateLoginRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/neo-corporate-login'
+  fullPaths: '/' | '/dashboard' | '/neo-corporate-login'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/neo-corporate-login'
-  id: '__root__' | '/' | '/neo-corporate-login'
+  to: '/' | '/dashboard' | '/neo-corporate-login'
+  id: '__root__' | '/' | '/dashboard' | '/neo-corporate-login'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  DashboardRoute: typeof DashboardRoute
   NeoCorporateLoginRoute: typeof NeoCorporateLoginRoute
 }
 
@@ -56,6 +66,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard': {
+      id: '/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof DashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/neo-corporate-login': {
@@ -70,6 +87,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  DashboardRoute: DashboardRoute,
   NeoCorporateLoginRoute: NeoCorporateLoginRoute,
 }
 export const routeTree = rootRouteImport
