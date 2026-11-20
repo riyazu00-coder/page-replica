@@ -171,21 +171,17 @@ export function DashboardPage() {
       <header className="bg-white border-b border-slate-200 sticky top-0 z-40">
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           <div className="flex items-center h-14 sm:h-16">
-            {/* Axis Bank Maroon Logo */}
+            {/* Axis Bank Maroon Logo Block (Matches uploaded reference image) */}
             <Link
               to="/"
-              className="bg-[#97144d] h-full px-5 sm:px-7 flex items-center gap-2 text-white hover:bg-[#800f40] transition-colors"
+              className="bg-[#98134d] h-full px-4 sm:px-6 flex items-center justify-center hover:brightness-95 transition-all"
               title="Axis Bank Corporate Home"
             >
-              <div className="flex items-center gap-2">
-                <svg width="26" height="26" viewBox="0 0 100 100" fill="currentColor">
-                  <path d="M50 8 L95 88 L65 88 L50 60 L35 88 L5 88 Z" fill="white" />
-                  <path d="M50 35 L68 70 L32 70 Z" fill="#97144d" />
-                </svg>
-                <span className="font-bold tracking-tight text-xs sm:text-sm uppercase leading-none">
-                  Axis Bank
-                </span>
-              </div>
+              <img
+                src="/axis-bank-logo.png"
+                alt="Axis Bank"
+                className="h-8 sm:h-9 w-auto object-contain"
+              />
             </Link>
 
             {/* neo for corporates branding */}
