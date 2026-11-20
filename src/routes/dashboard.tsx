@@ -108,7 +108,7 @@ export function DashboardPage() {
       } ${fontSize === "sm" ? "text-sm" : fontSize === "lg" ? "text-lg" : "text-base"}`}
     >
       {/* 1. Top Utility Header (Matching Axis Bank Brand Bar) */}
-      <div className="bg-[#333333] text-white text-xs py-1.5 px-4 sm:px-8">
+      <div className="bg-[#333333] text-white text-xs py-1.5 px-4 sm:px-6">
         <div className="max-w-7xl mx-auto flex items-center justify-end gap-3 sm:gap-4 font-normal tracking-wide">
           <button
             type="button"
@@ -167,26 +167,26 @@ export function DashboardPage() {
         </div>
       </div>
 
-      {/* 2. Main Header Bar */}
+      {/* 2. Main Header Bar (Aligned with Left Sidebar Info Box Below) */}
       <header className="bg-white border-b border-slate-200 sticky top-0 z-40">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <div className="flex items-center h-14 sm:h-16">
-            {/* Axis Bank Maroon Logo Block (Matches uploaded reference image) */}
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between h-16 sm:h-18">
+          <div className="flex items-center gap-3 sm:gap-4">
+            {/* Axis Bank Maroon Logo Block - Scaled/Zoomed and aligned with sidebar border */}
             <Link
               to="/"
-              className="bg-[#98134d] h-full px-4 sm:px-6 flex items-center justify-center hover:brightness-95 transition-all"
+              className="bg-[#98134d] h-10 sm:h-11 px-3.5 sm:px-4.5 rounded-lg flex items-center justify-center hover:brightness-95 transition-all shadow-xs"
               title="Axis Bank Corporate Home"
             >
               <img
                 src="/axis-bank-logo.png"
                 alt="Axis Bank"
-                className="h-8 sm:h-9 w-auto object-contain"
+                className="h-6.5 sm:h-8 w-auto object-contain"
               />
             </Link>
 
             {/* neo for corporates branding */}
-            <div className="px-3 sm:px-6 flex items-center gap-2">
-              <span className="text-xl sm:text-2xl font-black italic tracking-tighter text-[#97144d]">
+            <div className="flex items-center gap-2">
+              <span className="text-xl sm:text-2xl font-black italic tracking-tighter text-[#98134d]">
                 neo
               </span>
               <span className="text-xs sm:text-sm font-medium text-slate-500 tracking-wide">
@@ -196,7 +196,7 @@ export function DashboardPage() {
           </div>
 
           {/* Right Header: Notification & Approver Profile */}
-          <div className="flex items-center gap-3 sm:gap-6 pr-4 sm:pr-8">
+          <div className="flex items-center gap-3 sm:gap-6">
             {/* Notification Bell with Badge */}
             <button
               type="button"

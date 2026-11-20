@@ -152,24 +152,24 @@ function NeoCorporateLoginPage() {
 
       {/* 2. Main Branding Header Bar */}
       <header className="bg-white border-b border-slate-200">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <div className="flex items-center h-14 sm:h-16">
-            {/* Axis Bank Maroon Logo Block (Matches uploaded reference image) */}
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 flex items-center justify-between h-16 sm:h-18">
+          <div className="flex items-center gap-3 sm:gap-4">
+            {/* Axis Bank Maroon Logo Block (Matches uploaded reference image, zoomed and aligned) */}
             <Link
               to="/"
-              className="bg-[#98134d] h-full px-4 sm:px-6 flex items-center justify-center hover:brightness-95 transition-all"
+              className="bg-[#98134d] h-10 sm:h-11 px-3.5 sm:px-4.5 rounded-lg flex items-center justify-center hover:brightness-95 transition-all shadow-xs"
               title="Back to Axis Bank Corporate Home"
             >
               <img
                 src="/axis-bank-logo.png"
                 alt="Axis Bank"
-                className="h-8 sm:h-9 w-auto object-contain"
+                className="h-6.5 sm:h-8 w-auto object-contain"
               />
             </Link>
 
             {/* neo for corporates Branding */}
-            <div className="px-4 sm:px-6 flex items-center gap-2">
-              <span className="text-xl sm:text-2xl font-black italic tracking-tighter text-[#97144d]">
+            <div className="flex items-center gap-2">
+              <span className="text-xl sm:text-2xl font-black italic tracking-tighter text-[#98134d]">
                 neo
               </span>
               <span className="text-xs sm:text-sm font-medium text-slate-500 tracking-wide">
@@ -178,10 +178,10 @@ function NeoCorporateLoginPage() {
             </div>
           </div>
 
-          <div className="pr-4 sm:pr-8">
+          <div>
             <Link
               to="/"
-              className="text-xs font-semibold text-[#97144d] hover:underline flex items-center gap-1"
+              className="text-xs font-semibold text-[#98134d] hover:underline flex items-center gap-1"
             >
               <ArrowLeft size={14} /> Back to Corporate Home
             </Link>
