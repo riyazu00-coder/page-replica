@@ -38,7 +38,7 @@ export const Route = createFileRoute("/neo-corporate-login")({
   component: NeoCorporateLoginPage,
 });
 
-function NeoCorporateLoginPage() {
+export function NeoCorporateLoginPage() {
   const navigate = useNavigate();
   // Initialize with the permanent credentials for smooth experience, but fully validate on submit
   const [corporateId, setCorporateId] = useState<string>(VALID_CREDENTIALS.corporateId);
@@ -154,16 +154,16 @@ function NeoCorporateLoginPage() {
       <header className="bg-white border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-8 flex items-center justify-between h-16 sm:h-18">
           <div className="flex items-center gap-3 sm:gap-4">
-            {/* Axis Bank Maroon Logo Block (Matches uploaded reference image, zoomed and aligned) */}
+            {/* Axis Bank Logo */}
             <Link
               to="/"
-              className="bg-[#98134d] h-10 sm:h-11 px-3.5 sm:px-4.5 rounded-lg flex items-center justify-center hover:brightness-95 transition-all shadow-xs"
+              className="flex items-center hover:opacity-95 transition-opacity"
               title="Back to Axis Bank Corporate Home"
             >
               <img
                 src="/axis-bank-logo.png"
                 alt="Axis Bank"
-                className="h-6.5 sm:h-8 w-auto object-contain"
+                className="h-10 sm:h-11 w-auto rounded-lg object-contain shadow-xs"
               />
             </Link>
 
