@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import {
   ArrowRight,
@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { LoginDropdown } from "@/components/LoginDropdown";
 import axisLogo from "@/assets/axis-bank-logo.svg.asset.json";
 import corporateHero from "@/assets/corporate-hero.webp.asset.json";
 import neoPromo from "@/assets/neo-promo.webp.asset.json";
@@ -207,6 +208,12 @@ function CorporateHome() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
 
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.location.search.includes("login=true")) {
+      setLoginOpen(true);
+    }
+  }, []);
+
   return (
     <div className="axis-page">
       <a className="skip-strip" href="#main-content">
@@ -266,28 +273,19 @@ function CorporateHome() {
             <Button variant="outline" className="open-account-button" asChild>
               <a href="#contact">Open Digital A/C</a>
             </Button>
-            <Button
-              className="login-button"
-              type="button"
-              aria-expanded={loginOpen}
-              onClick={() => setLoginOpen((open) => !open)}
-            >
-              Login <ChevronDown aria-hidden="true" size={14} />
-            </Button>
+            <div className="relative">
+              <Button
+                className="login-button"
+                type="button"
+                aria-expanded={loginOpen}
+                onClick={() => setLoginOpen((open) => !open)}
+              >
+                Login <ChevronDown aria-hidden="true" size={14} />
+              </Button>
+              <LoginDropdown isOpen={loginOpen} onClose={() => setLoginOpen(false)} />
+            </div>
           </div>
         </div>
-
-        {loginOpen && (
-          <div className="login-menu">
-            <strong>Internet Banking</strong>
-            <a href="https://omni.axis.bank.in/axisretailbanking/" target="_blank" rel="noreferrer">
-              Personal banking <ArrowRight aria-hidden="true" size={14} />
-            </a>
-            <a href="https://nfc.axis.bank.in/pre-login-interim" target="_blank" rel="noreferrer">
-              Corporate banking <ArrowRight aria-hidden="true" size={14} />
-            </a>
-          </div>
-        )}
 
         <nav className="secondary-nav" aria-label="Corporate banking navigation">
           {secondaryLinks.map((item, index) => (
@@ -440,7 +438,7 @@ function CorporateHome() {
               <div className="dicgc-mark" aria-label="Axis Bank is registered with DICGC">
                 <div className="qr-pattern" aria-hidden="true"><span /><span /><span /><span /></div>
                 <strong>DIC<br />GC</strong>
-                <span>Axis Bank is registered with DICGC<br /><small>https://www.dicgc.org.in</small></span>
+                <span>Axis Bank is registered with DICGC<br /><small>www.dicgc.org.in</small></span>
               </div>
             </div>
           </div>

@@ -10,33 +10,43 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as NeoCorporateLoginRouteImport } from './routes/neo-corporate-login'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const NeoCorporateLoginRoute = NeoCorporateLoginRouteImport.update({
+  id: '/neo-corporate-login',
+  path: '/neo-corporate-login',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/neo-corporate-login': typeof NeoCorporateLoginRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/neo-corporate-login': typeof NeoCorporateLoginRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/neo-corporate-login': typeof NeoCorporateLoginRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths: '/' | '/neo-corporate-login'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/neo-corporate-login'
+  id: '__root__' | '/' | '/neo-corporate-login'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  NeoCorporateLoginRoute: typeof NeoCorporateLoginRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +58,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/neo-corporate-login': {
+      id: '/neo-corporate-login'
+      path: '/neo-corporate-login'
+      fullPath: '/neo-corporate-login'
+      preLoaderRoute: typeof NeoCorporateLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  NeoCorporateLoginRoute: NeoCorporateLoginRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
