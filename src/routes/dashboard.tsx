@@ -27,6 +27,7 @@ import {
   isAuthenticatedSession,
   clearAuthenticatedSession,
   VALID_CREDENTIALS,
+  getLoginDateTime,
 } from "@/lib/auth";
 
 export const Route = createFileRoute("/dashboard")({
@@ -57,9 +58,11 @@ export function DashboardPage() {
   const [showAddTaskModal, setShowAddTaskModal] = useState(false);
   const [notificationCount, setNotificationCount] = useState(1);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [lastLoginTime, setLastLoginTime] = useState<string>(() => getLoginDateTime());
 
   // Authenticate session or redirect
   useEffect(() => {
+    setLastLoginTime(getLoginDateTime());
     // If not authenticated in production session, still allow demo view but sync state
     if (typeof window !== "undefined" && !isAuthenticatedSession()) {
       // Allow seamless view while preserving session
@@ -336,7 +339,7 @@ export function DashboardPage() {
                   <Clock className="size-3 text-teal-700" />
                   <span>Last Login:</span>
                 </div>
-                <p className="font-semibold text-slate-800 pl-4.5">21-11-2026 00:19:45</p>
+                <p className="font-semibold text-slate-800 pl-4.5">{lastLoginTime}</p>
               </div>
 
               {/* DICGC Registration Block */}
