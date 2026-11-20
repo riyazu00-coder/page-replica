@@ -59,6 +59,7 @@ export function DashboardPage() {
   const [notificationCount, setNotificationCount] = useState(1);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [lastLoginTime, setLastLoginTime] = useState<string>(() => getLoginDateTime());
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   // Authenticate session or redirect
   useEffect(() => {
@@ -172,8 +173,18 @@ export function DashboardPage() {
 
       {/* 2. Main Header Bar (Aligned with Left Sidebar Info Box Below) */}
       <header className="bg-white border-b border-slate-200 sticky top-0 z-40">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between h-16 sm:h-18">
-          <div className="flex items-center gap-3 sm:gap-4">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 flex items-center justify-between h-16 sm:h-18">
+          <div className="flex items-center gap-2 sm:gap-4">
+            {/* Mobile Hamburger Menu Button */}
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(true)}
+              className="md:hidden p-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
+              aria-label="Open mobile menu"
+            >
+              <Menu className="size-5" />
+            </button>
+
             {/* Axis Bank Logo */}
             <Link
               to="/"
@@ -188,11 +199,11 @@ export function DashboardPage() {
             </Link>
 
             {/* neo for corporates branding */}
-            <div className="flex items-center gap-2">
-              <span className="text-xl sm:text-2xl font-black italic tracking-tighter text-[#98134d]">
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              <span className="text-lg sm:text-2xl font-black italic tracking-tighter text-[#98134d]">
                 neo
               </span>
-              <span className="text-xs sm:text-sm font-medium text-slate-500 tracking-wide">
+              <span className="text-[11px] sm:text-sm font-medium text-slate-500 tracking-wide whitespace-nowrap">
                 for corporates
               </span>
             </div>
@@ -275,13 +286,107 @@ export function DashboardPage() {
         </div>
       </header>
 
+      {/* Mobile Slide-Over Navigation Drawer */}
+      {mobileMenuOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Mobile navigation"
+          className="fixed inset-0 z-50 md:hidden flex"
+        >
+          {/* Backdrop */}
+          <div
+            className="fixed inset-0 bg-black/50 transition-opacity"
+            onClick={() => setMobileMenuOpen(false)}
+            aria-hidden="true"
+          />
+
+          {/* Drawer Content */}
+          <div className="relative w-72 max-w-[85vw] bg-white h-full shadow-2xl p-4 flex flex-col justify-between overflow-y-auto z-10 animate-in slide-in-from-left duration-200">
+            <div>
+              {/* Drawer Top Header */}
+              <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
+                <div className="flex items-center gap-2">
+                  <div className="size-8 rounded-full bg-[#97144d] text-white flex items-center justify-center font-bold text-xs">
+                    V
+                  </div>
+                  <div>
+                    <span className="text-xs font-bold text-slate-800 block">Hi, VIJAYB</span>
+                    <span className="text-[10px] text-slate-500">Corporate Banking</span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
+                  aria-label="Close mobile menu"
+                >
+                  <X className="size-5" />
+                </button>
+              </div>
+
+              {/* Navigation Items */}
+              <nav className="space-y-1">
+                {navMenuItems.map((item) => {
+                  const IconComponent = item.icon;
+                  return (
+                    <button
+                      key={item.label}
+                      type="button"
+                      onClick={() => {
+                        setMobileMenuOpen(false);
+                        if (!item.active) {
+                          alert(`${item.label} module is loaded.`);
+                        }
+                      }}
+                      className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                        item.active
+                          ? "bg-[#e8f6f5] text-[#006f6b] shadow-xs"
+                          : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                      }`}
+                    >
+                      <IconComponent
+                        className={`size-4.5 shrink-0 ${
+                          item.active ? "text-[#006f6b]" : "text-slate-400"
+                        }`}
+                      />
+                      <span>{item.label}</span>
+                    </button>
+                  );
+                })}
+              </nav>
+            </div>
+
+            {/* Drawer Bottom: Last Login & Logout */}
+            <div className="pt-4 border-t border-slate-100 space-y-3 mt-4">
+              <div className="rounded-lg bg-[#eef8f7] p-2.5 text-[11px] text-slate-700 space-y-1 border border-teal-100/60">
+                <div className="flex items-center gap-1.5 text-slate-500 font-medium">
+                  <Clock className="size-3 text-teal-700" />
+                  <span>Last Login:</span>
+                </div>
+                <p className="font-semibold text-slate-800 pl-4.5">{lastLoginTime}</p>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="w-full flex items-center justify-center gap-2 py-2 rounded-lg bg-rose-50 text-[#97144d] hover:bg-rose-100 transition-colors text-xs font-semibold cursor-pointer"
+              >
+                <LogOut className="size-3.5" />
+                <span>Log Out</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* 3. Dashboard Body with Sidebar and Main Layout */}
-      <div className="flex-1 max-w-7xl w-full mx-auto flex flex-col md:flex-row gap-4 p-4 sm:p-6" id="main-dashboard">
+      <div className="flex-1 max-w-7xl w-full mx-auto flex flex-col md:flex-row gap-4 p-3 sm:p-6" id="main-dashboard">
         {/* Left Sidebar */}
         <aside
           className={`${
             sidebarCollapsed ? "md:w-16" : "md:w-56"
-          } shrink-0 bg-white rounded-xl border border-slate-200/90 shadow-sm p-3 flex flex-col justify-between transition-all duration-200`}
+          } hidden md:flex shrink-0 bg-white rounded-xl border border-slate-200/90 shadow-sm p-3 flex-col justify-between transition-all duration-200`}
         >
           <div>
             {/* Greeting Header */}
@@ -388,11 +493,11 @@ export function DashboardPage() {
           </div>
 
           {/* Top Category Tabs */}
-          <div className="flex items-center gap-1 border-b border-slate-200">
+          <div className="flex items-center gap-1 border-b border-slate-200 overflow-x-auto no-scrollbar pb-0.5">
             <button
               type="button"
               onClick={() => setActiveTab("accounts")}
-              className={`px-5 py-2 rounded-t-lg text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+              className={`px-4 sm:px-5 py-2 rounded-t-lg text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                 activeTab === "accounts"
                   ? "bg-[#97144d] text-white shadow-sm"
                   : "bg-white text-slate-700 hover:bg-slate-50 border border-slate-200 border-b-0"
@@ -403,7 +508,7 @@ export function DashboardPage() {
             <button
               type="button"
               onClick={() => setActiveTab("deposits")}
-              className={`px-5 py-2 rounded-t-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+              className={`px-4 sm:px-5 py-2 rounded-t-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                 activeTab === "deposits"
                   ? "bg-[#97144d] text-white shadow-sm"
                   : "bg-white text-slate-600 hover:bg-slate-50 border border-slate-200 border-b-0"
@@ -414,7 +519,7 @@ export function DashboardPage() {
             <button
               type="button"
               onClick={() => setActiveTab("fund")}
-              className={`px-5 py-2 rounded-t-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+              className={`px-4 sm:px-5 py-2 rounded-t-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                 activeTab === "fund"
                   ? "bg-[#97144d] text-white shadow-sm"
                   : "bg-white text-slate-600 hover:bg-slate-50 border border-slate-200 border-b-0"
@@ -425,7 +530,7 @@ export function DashboardPage() {
             <button
               type="button"
               onClick={() => setActiveTab("non-fund")}
-              className={`px-5 py-2 rounded-t-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+              className={`px-4 sm:px-5 py-2 rounded-t-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                 activeTab === "non-fund"
                   ? "bg-[#97144d] text-white shadow-sm"
                   : "bg-white text-slate-600 hover:bg-slate-50 border border-slate-200 border-b-0"

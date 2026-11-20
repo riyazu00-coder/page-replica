@@ -152,8 +152,8 @@ export function NeoCorporateLoginPage() {
 
       {/* 2. Main Branding Header Bar */}
       <header className="bg-white border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 flex items-center justify-between h-16 sm:h-18">
-          <div className="flex items-center gap-3 sm:gap-4">
+        <div className="max-w-7xl mx-auto px-3 sm:px-8 flex items-center justify-between h-16 sm:h-18">
+          <div className="flex items-center gap-2 sm:gap-4">
             {/* Axis Bank Logo */}
             <Link
               to="/"
@@ -168,11 +168,11 @@ export function NeoCorporateLoginPage() {
             </Link>
 
             {/* neo for corporates Branding */}
-            <div className="flex items-center gap-2">
-              <span className="text-xl sm:text-2xl font-black italic tracking-tighter text-[#98134d]">
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              <span className="text-lg sm:text-2xl font-black italic tracking-tighter text-[#98134d]">
                 neo
               </span>
-              <span className="text-xs sm:text-sm font-medium text-slate-500 tracking-wide">
+              <span className="text-[11px] sm:text-sm font-medium text-slate-500 tracking-wide whitespace-nowrap">
                 for corporates
               </span>
             </div>
@@ -182,15 +182,18 @@ export function NeoCorporateLoginPage() {
             <Link
               to="/"
               className="text-xs font-semibold text-[#98134d] hover:underline flex items-center gap-1"
+              aria-label="Back to Corporate Home"
             >
-              <ArrowLeft size={14} /> Back to Corporate Home
+              <ArrowLeft size={14} />
+              <span className="hidden sm:inline">Back to Corporate Home</span>
+              <span className="sm:hidden">Home</span>
             </Link>
           </div>
         </div>
       </header>
 
       {/* 3. Hero & Secured Login Main Section */}
-      <main className="flex-1 bg-gradient-to-br from-[#f6f7fa] via-[#eef2f7] to-[#e7ebf2] py-8 sm:py-12 px-4 sm:px-8 relative overflow-hidden">
+      <main className="flex-1 bg-gradient-to-br from-[#f6f7fa] via-[#eef2f7] to-[#e7ebf2] py-6 sm:py-12 px-3 sm:px-8 relative overflow-hidden">
         {/* Subtle decorative background blur & elements */}
         <div className="absolute top-0 right-0 w-1/2 h-full opacity-10 pointer-events-none bg-gradient-to-l from-[#97144d] to-transparent" />
 
@@ -198,7 +201,7 @@ export function NeoCorporateLoginPage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start relative z-10">
             {/* Left Column: Secured Login Box (Matches Reference Screenshot) */}
             <div className="lg:col-span-4 max-w-md w-full mx-auto lg:mx-0" id="login-box">
-              <div className="bg-white rounded-2xl shadow-xl border border-slate-200/80 p-6 sm:p-7 relative overflow-hidden backdrop-blur-sm">
+              <div className="bg-white rounded-2xl shadow-xl border border-slate-200/80 p-5 sm:p-7 relative overflow-hidden backdrop-blur-sm">
                 {/* Title with Lock Shield */}
                 <div className="flex items-center gap-3 mb-5">
                   <div className="size-9 rounded-xl bg-rose-50 flex items-center justify-center border border-rose-100 text-[#97144d]">
