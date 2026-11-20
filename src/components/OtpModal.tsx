@@ -54,8 +54,9 @@ export function OtpModal({
       // User pasted multiple digits
       const nextDigits = [...digits];
       for (let i = 0; i < 6; i++) {
-        if (cleaned[i]) {
-          nextDigits[i] = cleaned[i];
+        const char = cleaned[i];
+        if (char !== undefined) {
+          nextDigits[i] = char;
         }
       }
       setDigits(nextDigits);

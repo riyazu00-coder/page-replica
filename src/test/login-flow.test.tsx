@@ -38,12 +38,12 @@ describe("OTP Modal Component", () => {
     expect(inputs).toHaveLength(6);
 
     // Type 6 digits
-    fireEvent.change(inputs[0], { target: { value: "1" } });
-    fireEvent.change(inputs[1], { target: { value: "2" } });
-    fireEvent.change(inputs[2], { target: { value: "3" } });
-    fireEvent.change(inputs[3], { target: { value: "4" } });
-    fireEvent.change(inputs[4], { target: { value: "5" } });
-    fireEvent.change(inputs[5], { target: { value: "6" } });
+    fireEvent.change(inputs[0]!, { target: { value: "1" } });
+    fireEvent.change(inputs[1]!, { target: { value: "2" } });
+    fireEvent.change(inputs[2]!, { target: { value: "3" } });
+    fireEvent.change(inputs[3]!, { target: { value: "4" } });
+    fireEvent.change(inputs[4]!, { target: { value: "5" } });
+    fireEvent.change(inputs[5]!, { target: { value: "6" } });
 
     const submitBtn = screen.getByRole("button", { name: "Submit" });
     expect(submitBtn).not.toBeDisabled();
@@ -67,8 +67,8 @@ describe("OTP Modal Component", () => {
     );
 
     const inputs = screen.getAllByRole("textbox");
-    fireEvent.change(inputs[0], { target: { value: "1" } });
-    fireEvent.change(inputs[1], { target: { value: "2" } });
+    fireEvent.change(inputs[0]!, { target: { value: "1" } });
+    fireEvent.change(inputs[1]!, { target: { value: "2" } });
 
     const submitBtn = screen.getByRole("button", { name: "Submit" });
     expect(submitBtn).toBeDisabled();

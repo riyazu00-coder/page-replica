@@ -30,7 +30,7 @@ export function validateOtp(otp: string): boolean {
 
 const AUTH_STORAGE_KEY = "axis_neo_corporate_auth_token";
 
-export function setAuthenticatedSession(user = VALID_CREDENTIALS.customerId) {
+export function setAuthenticatedSession(user: string = VALID_CREDENTIALS.customerId) {
   if (typeof window !== "undefined") {
     sessionStorage.setItem(
       AUTH_STORAGE_KEY,

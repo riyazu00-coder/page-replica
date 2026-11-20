@@ -41,9 +41,9 @@ export const Route = createFileRoute("/neo-corporate-login")({
 function NeoCorporateLoginPage() {
   const navigate = useNavigate();
   // Initialize with the permanent credentials for smooth experience, but fully validate on submit
-  const [corporateId, setCorporateId] = useState(VALID_CREDENTIALS.corporateId);
-  const [loginId, setLoginId] = useState(VALID_CREDENTIALS.customerId);
-  const [password, setPassword] = useState(VALID_CREDENTIALS.password);
+  const [corporateId, setCorporateId] = useState<string>(VALID_CREDENTIALS.corporateId);
+  const [loginId, setLoginId] = useState<string>(VALID_CREDENTIALS.customerId);
+  const [password, setPassword] = useState<string>(VALID_CREDENTIALS.password);
   const [isEditingIds, setIsEditingIds] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [loginDirectlyTo, setLoginDirectlyTo] = useState("Dashboard");
