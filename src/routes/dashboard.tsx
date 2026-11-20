@@ -523,17 +523,17 @@ export function DashboardPage() {
                       </span>
                     </div>
 
-                    {/* Prominent Balance: 5,325,800 */}
+                    {/* Prominent Balance: 5,03,28,000 */}
                     <div>
                       <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                        5,325,800.00
+                        5,03,28,000.00
                       </h2>
                     </div>
 
                     <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100 text-[11px]">
                       <div>
                         <span className="text-slate-400 block">Ledger Balance</span>
-                        <span className="font-semibold text-slate-700">INR 5,325,800.00</span>
+                        <span className="font-semibold text-slate-700">INR 5,03,28,000.00</span>
                       </div>
                       <div>
                         <span className="text-slate-400 block">Lien Balance</span>
@@ -562,7 +562,7 @@ export function DashboardPage() {
                     <div className="mt-3">
                       <span className="text-[11px] text-slate-500">Available:</span>
                       <p className="text-sm font-bold text-slate-900">
-                        INR 5,325,800.00
+                        INR 5,03,28,000.00
                       </p>
                     </div>
                   </div>
@@ -730,7 +730,7 @@ export function DashboardPage() {
               </div>
               <div className="flex justify-between py-1 border-b border-slate-100">
                 <span className="text-slate-500">Available Balance</span>
-                <span className="font-bold text-slate-900">INR 5,325,800.00</span>
+                <span className="font-bold text-slate-900">INR 5,03,28,000.00</span>
               </div>
               <div className="flex justify-between py-1 border-b border-slate-100">
                 <span className="text-slate-500">Corporate ID</span>
